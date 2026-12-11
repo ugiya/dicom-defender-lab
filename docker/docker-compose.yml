@@ -1,0 +1,19 @@
+services:
+  orthanc:
+    image: orthancteam/orthanc:25.12.0
+    container_name: clinic-orthanc-lab
+    user: "orthanc"
+    ports:
+      # Bound strictly to localhost (127.0.0.1) — never exposed on LAN
+      - "127.0.0.1:4242:4242"
+      - "127.0.0.1:8042:8042"
+    environment:
+      # Default to safe mode; set LAB_MODE=unsafe explicitly for the before-fix exercise
+      LAB_MODE: "${LAB_MODE:-safe}"
+      ENABLE_ALLOWLIST: "${ENABLE_ALLOWLIST:-true}"
+      PYTHON_PLUGIN_ENABLED: "true"
+      ORTHANC__PYTHON_SCRIPT: "/etc/orthanc/on_stored.py"
+    volumes:
+      - ./orthanc.json:/etc/orthanc/orthanc.json:ro
+      - ./on_stored.py:/etc/orthanc/on_stored.py:ro
+      - ./notify.sh:/etc/orthanc/notify.sh:ro

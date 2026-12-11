@@ -1,0 +1,20 @@
+{
+  "Name": "Clinic Defender Lab PACS",
+  "DicomAet": "CLINICPACS01",
+  "DicomPort": 4242,
+  "DicomCheckCalledAet": true,
+  "DicomAlwaysAllowEcho": true,
+  "DicomAlwaysAllowStore": true,
+  "DicomAlwaysAllowFind": false,
+  "DicomAlwaysAllowFindWorklist": false,
+  "DicomAlwaysAllowGet": false,
+  "DicomAlwaysAllowMove": false,
+  "HttpPort": 8042,
+  "RemoteAccessAllowed": true,
+  "AuthenticationEnabled": false,
+  "StorageDirectory": "/tmp/orthanc_db",
+  "IndexDirectory": "/tmp/orthanc_db",
+  "OverwriteInstances": true,
+  "PythonScript": "/etc/orthanc/on_stored.py",
+  "PythonVerbose": false
+}
