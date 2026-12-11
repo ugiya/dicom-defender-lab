@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>DICOM Defender Lab — Interactive Security Labs for Sources, Sinks &amp; Orthanc PACS</title>
+  <meta name="description" content="Hands-on, 100% offline interactive Jupyter labs teaching defensive security fundamentals: sources vs. sinks, DICOM metadata tags, positive controls, pynetdicom loopback testing, and Orthanc PACS hardening.">
+  <link rel="canonical" href="https://ugiya.github.io/dicom-defender-lab/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="DICOM Defender Lab — Interactive Security Labs">
+  <meta property="og:description" content="Learn sources vs. sinks, DICOM file anatomy, positive controls, pynetdicom loopback networking, and Orthanc PACS hardening safely offline.">
+  <meta property="og:url" content="https://ugiya.github.io/dicom-defender-lab/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="DICOM Defender Lab">
+  <meta name="twitter:description" content="Hands-on offline defensive security labs for DICOM, pynetdicom, and Orthanc PACS.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    "name": "DICOM Defender Lab",
+    "description": "Hands-on offline interactive Jupyter labs teaching defensive security fundamentals through a medical-imaging (DICOM / Orthanc PACS) scenario.",
+    "url": "https://ugiya.github.io/dicom-defender-lab/",
+    "sameAs": "https://github.com/ugiya/dicom-defender-lab",
+    "educationalLevel": "Beginner to Intermediate",
+    "learningResourceType": "Interactive Lab",
+    "isAccessibleForFree": true,
+    "license": "https://opensource.org/licenses/MIT",
+    "keywords": [
+      "defensive security",
+      "DICOM security",
+      "Orthanc PACS",
+      "pynetdicom",
+      "sources and sinks",
+      "command injection prevention",
+      "argument injection",
+      "Jupyter notebook lab"
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      --bg-light: #f8fafc;
+      --bg-dark: #0b1120;
+      --surface-light: #ffffff;
+      --surface-dark: #111827;
+      --border-light: #e2e8f0;
+      --border-dark: #1f2937;
+      --text-light: #0f172a;
+      --text-dark: #f1f5f9;
+      --muted-light: #475569;
+      --muted-dark: #94a3b8;
+      --accent-light: #0369a1;
+      --accent-dark: #38bdf8;
+      --accent-fg-light: #ffffff;
+      --accent-fg-dark: #082f49;
+      --code-bg-light: #f1f5f9;
+      --code-bg-dark: #0f172a;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --accent-fg: var(--accent-fg-light);
+      --code-bg: var(--code-bg-light);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-fg: var(--accent-fg-dark);
+        --code-bg: var(--code-bg-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-fg: light-dark(var(--accent-fg-light), var(--accent-fg-dark));
+        --code-bg: light-dark(var(--code-bg-light), var(--code-bg-dark));
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 56rem;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background-color: var(--surface);
+    }
+
+    .header-inner {
+      max-width: 56rem;
+      margin: 0 auto;
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+    }
+
+    nav a, a {
+      color: var(--accent);
+      text-underline-offset: 0.2em;
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 4vw, 2.4rem);
+      line-height: 1.2;
+      margin: 0 0 0.75rem;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin: 2.5rem 0 1rem;
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      margin: 0 0 0.5rem;
+    }
+
+    .lead {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 44rem;
+      margin: 0 0 1.5rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.6rem 1.05rem;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background-color: var(--code-bg);
+      color: var(--text);
+      margin-bottom: 0.4rem;
+    }
+
+    pre {
+      background-color: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 1rem;
+      overflow-x: auto;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+    }
+
+    ul.clean-list {
+      padding-left: 1.25rem;
+    }
+
+    ul.clean-list li {
+      margin-bottom: 0.45rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="https://ugiya.github.io/dicom-defender-lab/">DICOM Defender Lab</a>
+      <nav aria-label="Primary navigation">
+        <ul>
+          <li><a href="#labs">Labs</a></li>
+          <li><a href="#guides">Guides</a></li>
+          <li><a href="#quickstart">Local Setup</a></li>
+          <li><a href="https://github.com/ugiya/dicom-defender-lab">GitHub Repo</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section aria-labelledby="hero-heading">
+      <h1 id="hero-heading">Thinking Like a Defender: Sources, Sinks &amp; DICOM PACS</h1>
+      <p class="lead">
+        Three progressive, <strong>100% offline</strong> interactive labs teaching how untrusted data crosses into commands or options—and how to inspect, monitor, and harden unfamiliar protocols calmly from first principles.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://colab.research.google.com/github/ugiya/dicom-defender-lab/blob/main/dicom_defender_lab.ipynb">Launch Lab 1 in Google Colab</a>
+        <a class="btn" href="https://github.com/ugiya/dicom-defender-lab">View Repository on GitHub</a>
+      </div>
+    </section>
+
+    <section id="labs" aria-labelledby="labs-heading">
+      <h2 id="labs-heading">Interactive Labs</h2>
+      <div class="grid">
+        <article class="card">
+          <div>
+            <span class="badge">Lab 1 · Zero Installs</span>
+            <h3>Fundamentals: Sources, Sinks &amp; DICOM Anatomy</h3>
+            <p>Pure Python standard library. Practice <code>shell=True</code> vs. <code>shell=False</code>, build and inspect a real minimal <code>.dcm</code> file, verify sensors with positive controls, and test wildcard argument safety (<code>ls *</code> vs. <code>ls -- *</code>).</p>
+          </div>
+          <div>
+            <a href="https://colab.research.google.com/github/ugiya/dicom-defender-lab/blob/main/dicom_defender_lab.ipynb">Open in Colab</a> ·
+            <a href="https://github.com/ugiya/dicom-defender-lab/blob/main/dicom_defender_lab.ipynb">Notebook</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div>
+            <span class="badge">Lab 2 · Loopback 127.0.0.1</span>
+            <h3>Live DICOM Server (SCP) &amp; Client (SCU)</h3>
+            <p>Uses <code>pynetdicom</code> on local loopback to run real <code>C-ECHO</code> AE-title enforcement, library banners, <code>C-FIND</code> refusal, <code>C-STORE</code> over TCP, live hook hardening, and access-log auditing.</p>
+          </div>
+          <div>
+            <a href="https://colab.research.google.com/github/ugiya/dicom-defender-lab/blob/main/02_dicom_network_lab.ipynb">Open in Colab</a> ·
+            <a href="https://github.com/ugiya/dicom-defender-lab/blob/main/02_dicom_network_lab.ipynb">Notebook</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div>
+            <span class="badge">Lab 3 · Optional Local Docker</span>
+            <h3>Real Orthanc PACS Evidence Ladder</h3>
+            <p>Runs a real non-root <strong>Orthanc</strong> server on <code>127.0.0.1:4242</code>. Contrast the <code>OFFIS_DCMTK_*</code> banner against <code>ps aux</code>, audit <code>orthanc.json</code>, and verify <code>OnStoredInstance</code> hardening.</p>
+          </div>
+          <div>
+            <a href="https://github.com/ugiya/dicom-defender-lab/blob/main/03_orthanc_docker_lab.ipynb">Lab 3 Notebook</a> ·
+            <a href="https://github.com/ugiya/dicom-defender-lab/tree/main/docker">Docker Setup</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="guides" aria-labelledby="guides-heading">
+      <h2 id="guides-heading">Companion Reading Guides</h2>
+      <ul class="clean-list">
+        <li><a href="DEFENSIVE_GUIDE.html">Defensive Lab Walkthrough</a> — Step-by-step shell &amp; mental-model companion guide.</li>
+        <li><a href="CONCEPT_REFERENCE.html">Six Core Defensive Concepts</a> — Banner vs. product, CVE verification, triggers vs. sinks, unfamiliar formats, positive controls, and shell wildcards.</li>
+      </ul>
+    </section>
+
+    <section id="quickstart" aria-labelledby="quickstart-heading">
+      <h2 id="quickstart-heading">Run Locally with <code>uv</code></h2>
+      <pre role="region" aria-labelledby="quickstart-heading" tabindex="0"><code>git clone https://github.com/ugiya/dicom-defender-lab.git
+cd dicom-defender-lab
+
+# Lab 1 (standard library only):
+uvx --from jupyterlab jupyter lab dicom_defender_lab.ipynb
+
+# Lab 2 (live loopback DICOM SCP/SCU) or Lab 3 (with local Docker):
+uvx --from jupyterlab --with pynetdicom --with pydicom jupyter lab 02_dicom_network_lab.ipynb</code></pre>
+    </section>
+
+    <footer>
+      <p>
+        All exercises are strictly defensive and educational, running offline using harmless marker strings and loopback-only services.
+        Source code on <a href="https://github.com/ugiya/dicom-defender-lab">GitHub (MIT License)</a>.
+      </p>
+    </footer>
+  </main>
+</body>
+</html>
