@@ -34,7 +34,10 @@
       "sources and sinks",
       "command injection prevention",
       "argument injection",
-      "Jupyter notebook lab"
+      "Jupyter notebook lab",
+      "TryHackMe",
+      "SQ3: Doctors Orders",
+      "Advent of Cyber"
     ]
   }
   </script>
@@ -255,6 +258,28 @@
       margin-bottom: 0.45rem;
     }
 
+    figure.quote-card {
+      margin: 1rem 0 0;
+      padding: 1rem 1.25rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 0.5rem;
+    }
+
+    figure.quote-card blockquote {
+      margin: 0 0 0.5rem;
+    }
+
+    figure.quote-card blockquote p {
+      margin: 0;
+    }
+
+    figure.quote-card figcaption {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
     footer {
       border-top: 1px solid var(--border);
       margin-top: 3rem;
@@ -350,6 +375,21 @@ uvx --from jupyterlab jupyter lab dicom_defender_lab.ipynb
 
 # Lab 2 (live loopback DICOM SCP/SCU) or Lab 3 (with local Docker):
 uvx --from jupyterlab --with pynetdicom --with pydicom jupyter lab 02_dicom_network_lab.ipynb</code></pre>
+    </section>
+
+    <section id="motivation" aria-labelledby="motivation-heading">
+      <h2 id="motivation-heading">Motivation &amp; Attribution</h2>
+      <p>
+        Created as a <strong>spoiler-free defensive companion</strong> inspired by the TryHackMe Advent of Cyber Side Quest room. Instead of flags or a walkthrough, these labs focus on understanding the defensive principles behind the scenario and verifying fixes offline.
+      </p>
+      <figure class="quote-card">
+        <blockquote cite="https://tryhackme.com/room/sq3-doctors-orders-4dtbmvsp">
+          <p><strong>SQ3: Doctors Orders</strong> — Help Sheriff Hashley find out what's wrong with Dr. Will.</p>
+        </blockquote>
+        <figcaption>
+          Room prompt from <cite><a href="https://tryhackme.com/room/sq3-doctors-orders-4dtbmvsp">TryHackMe: SQ3: Doctors Orders</a></cite>
+        </figcaption>
+      </figure>
     </section>
 
     <footer>

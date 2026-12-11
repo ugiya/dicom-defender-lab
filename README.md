@@ -72,6 +72,17 @@ Clone the repo and open any notebook directly in your editor (Python 3.10+ on ma
 
 ---
 
+## Motivation & Attribution
+
+This lab was created as a **spoiler-free defensive companion** inspired by the TryHackMe Advent of Cyber Side Quest room **[SQ3: Doctors Orders](https://tryhackme.com/room/sq3-doctors-orders-4dtbmvsp)**:
+
+> **SQ3: Doctors Orders**  
+> *Help Sheriff Hashley find out what's wrong with Dr. Will.*
+
+Rather than providing a CTF walkthrough or flags, these notebooks isolate the underlying defensive concepts raised by that scenario—how to reason about an unfamiliar protocol (DICOM / Orthanc), distinguish **sources**, **triggers**, and **sinks**, validate monitoring with positive controls, and verify fixes safely offline.
+
+---
+
 ## Scope & Safety
 
 Every exercise in this repository is strictly defensive and educational. All labs run offline inside an isolated temporary directory (and strictly on `127.0.0.1` loopback for Labs 2 & 3) using harmless marker strings and benign local commands. The Docker Orthanc service runs as the non-root `orthanc` user and defaults to `LAB_MODE=safe`.
